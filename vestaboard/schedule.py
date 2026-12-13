@@ -4,7 +4,7 @@ What goes on the Vestaboard, and when. GitHub runs this a few times a day.
 
 The plan is the SLOTS list below, in US Eastern time. The daily slots are set 13
 minutes before the hour because GitHub is busiest on the hour and often starts late;
-the train clock is on the hour. If a run starts so late that it would cover up the
+the train clock is on the hour and half hour. If a run starts so late that it would cover up the
 next slot's message, or more than 3 hours late (10 minutes for the clock), it's
 skipped rather than showing up at the wrong time of day.
 
@@ -47,9 +47,10 @@ SLOTS = sorted([
     Slot(time(8, 47), [on_this_day.ON_THIS_DAY]),
     Slot(time(11, 47), [riddle.RIDDLE]),
     Slot(time(17, 47), [riddle.ANSWER]),
-    # The train clock on the hour, 7am to 10pm. It shows the time it's sent, so it's
+    # The train clock every half hour, 7am to 10pm. It shows the time it's sent, so it's
     # skipped if it starts more than 10 minutes late rather than putting up a stale time.
-    *(Slot(time(hour, 0), [train_clock.TRAIN_CLOCK], timedelta(minutes=10)) for hour in range(7, 23)),
+    *(Slot(time(hour, minute), [train_clock.TRAIN_CLOCK], timedelta(minutes=10))
+      for hour in range(7, 23) for minute in (0, 30) if (hour, minute) <= (22, 0)),
 ], key=lambda slot: slot.time)
 # Everything in the plan, plus any switched-off show that can still be sent by hand.
 SHOWS = {show.name: show for show in [*(show for slot in SLOTS for show in slot.shows), christmas.CHRISTMAS]}

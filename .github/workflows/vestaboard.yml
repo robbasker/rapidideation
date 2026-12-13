@@ -14,8 +14,9 @@ on:
     - cron: "47 16 * * *"
     - cron: "47 21 * * *"
     - cron: "47 22 * * *"
-    # Every hour on the hour, for the train clock (7am to 10pm Eastern; other hours do nothing).
+    # Every hour and half hour, for the train clock (7am to 10pm Eastern; other times do nothing).
     - cron: "0 * * * *"
+    - cron: "30 * * * *"
   # Adds a "Run workflow" button on GitHub to send any of them straight away.
   workflow_dispatch:
     inputs:

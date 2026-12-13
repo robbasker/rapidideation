@@ -143,7 +143,7 @@ US Eastern time:
 | 8:47am | On this day | Any date with a headline |
 | 11:47am | Riddle, with the thinking jingle | Every day |
 | 5:47pm | Riddle answer, with the drum roll | Every day |
-| On the hour, 7am–10pm | Train clock | Every day |
+| Every half hour, 7am–10pm | Train clock | Every day |
 
 **See what's planned:** `python3 schedule.py` shows today's plan, and
 `python3 schedule.py --date 12-16` shows any other day.
@@ -181,7 +181,7 @@ days. It emails you first, and you can switch them back on from the Actions tab
 
 ## Train clock
 
-Every hour on the hour, from 7am to 10pm, the Note turns into a station arrivals
+Every half hour, from 7am to 10pm, the Note turns into a station arrivals
 board: a train coming in to Grand Central from somewhere on the Metro-North lines,
 with the time and its track.
 
@@ -200,7 +200,7 @@ including the riddle and its answer.
 **Show it now:** **Actions → Vestaboard → Run workflow**, choose **train clock**.
 
 **On time:** GitHub's own hourly runs are often too late, so the clock really needs the
-outside timer: in cron-job.org, set the job's **Minutes** to **0 and 47** and its
+outside timer: in cron-job.org, set the job's **Minutes** to **0, 30 and 47** and its
 **Hours** to **7 to 22**.
 
 ## Daily riddle
