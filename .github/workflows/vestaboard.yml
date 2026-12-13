@@ -23,7 +23,7 @@ on:
       what:
         description: "What to send"
         type: choice
-        options: [riddle, riddle answer, on this day, halloween, christmas, train clock, list Sonos favourites, whatever is due now]
+        options: [riddle, riddle answer, on this day, halloween, christmas, train clock, list Sonos favourites, list Sonos speakers, whatever is due now]
         default: riddle
       date:
         description: "Pretend it's this date, like 12-24 (leave empty for today)"
@@ -62,6 +62,8 @@ jobs:
             python3 schedule.py --due
           elif [ "$WHAT" = "list Sonos favourites" ]; then
             python3 ../sonos/sonos.py favourites
+          elif [ "$WHAT" = "list Sonos speakers" ]; then
+            python3 ../sonos/sonos.py speakers
           elif [ -n "$DATE" ]; then
             python3 schedule.py --send "$WHAT" --date "$DATE"
           else

@@ -9,6 +9,10 @@ Play sounds on your Sonos speaker through the Sonos cloud.
     python3 sonos.py laugh                       play the Halloween evil laugh
     python3 sonos.py favourites                  list your Sonos favourites
     python3 sonos.py song "NAME"                 play the Sonos favourite with that name
+    python3 sonos.py speakers                    list your speakers, and which ones play the sounds
+
+Sounds play on the main speaker (SONOS_PLAYER_ID) and on any others named in
+more_speakers.txt.
 
 Only uses Python's built-in libraries, so there is nothing to install.
 """
@@ -31,6 +35,7 @@ REDIRECT_URI = "https://github.com/robbasker/rapidideation"
 SOUNDS_VERSION = "264d418f853275fb82a31a76ff90e6435b75a593"
 SOUNDS_URL = f"https://cdn.jsdelivr.net/gh/robbasker/rapidideation@{SOUNDS_VERSION}/sonos/"
 DRUM_ROLL_URL = SOUNDS_URL + "drum_roll.wav"
+MORE_SPEAKERS_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "more_speakers.txt")
 VOLUME = 70  # 0 to 100
 
 # The sounds you can play, by command name: (description, file address)
@@ -115,12 +120,51 @@ def sign_in_from_secrets():
     return tokens["access_token"], settings["SONOS_PLAYER_ID"]
 
 
+def more_speaker_names():
+    """The room names in more_speakers.txt."""
+    try:
+        with open(MORE_SPEAKERS_FILE, encoding="utf-8") as f:
+            lines = [line.strip() for line in f]
+    except FileNotFoundError:
+        return []
+    return [line for line in lines if line and not line.startswith("#")]
+
+
+def all_speakers(access_token):
+    """Every speaker in your home, as {"id": ..., "name": ...}."""
+    speakers = []
+    for household in control(access_token, "/households").get("households", []):
+        groups = control(access_token, f"/households/{household['id']}/groups")
+        speakers += groups.get("players", [])
+    return speakers
+
+
+def chosen_speakers(access_token, player_id):
+    """The IDs of the main speaker plus the ones in more_speakers.txt. A name that
+    isn't found is reported and left out, so the main speaker still plays."""
+    names = more_speaker_names()
+    if not names:
+        return [player_id]
+    speakers = all_speakers(access_token)
+    by_name = {speaker["name"].strip().lower(): speaker["id"] for speaker in speakers}
+    ids = [player_id]
+    for name in names:
+        speaker_id = by_name.get(name.lower())
+        if speaker_id is None:
+            print(f"There's no Sonos speaker called \"{name}\" (from more_speakers.txt), so it's skipped. "
+                  f"Your speakers are: {', '.join(speaker['name'] for speaker in speakers) or '(none)'}")
+        elif speaker_id not in ids:
+            ids.append(speaker_id)
+    return ids
+
+
 def play_sound(command):
     name, url = SOUNDS[command]
     check_sound_file(url)
     access_token, player_id = sign_in_from_secrets()
-    reply = play_clip(access_token, player_id, url, VOLUME, name)
-    print(f"{name} sent to Sonos. Sonos's reply: {json.dumps(reply)}")
+    for speaker_id in chosen_speakers(access_token, player_id):
+        reply = play_clip(access_token, speaker_id, url, VOLUME, name)
+        print(f"{name} sent to Sonos speaker {speaker_id}. Sonos's reply: {json.dumps(reply)}")
 
 
 def find_home(access_token, player_id):
@@ -145,10 +189,34 @@ def list_favourites():
         print(f"  {favourite['name']}")
 
 
+def group_with(access_token, household_id, group_id, speaker_ids):
+    """Join any of these speakers that aren't already in the main speaker's group, so a
+    song plays on all of them in time. Returns the group's ID, which can change."""
+    groups = control(access_token, f"/households/{household_id}/groups").get("groups", [])
+    already = next((g.get("playerIds", []) for g in groups if g["id"] == group_id), [])
+    to_add = [speaker_id for speaker_id in speaker_ids if speaker_id not in already]
+    if not to_add:
+        return group_id
+    reply = control(access_token, f"/groups/{group_id}/groups/modifyGroupMembers", {"playerIdsToAdd": to_add})
+    print(f"Grouped {len(to_add)} more speaker{'' if len(to_add) == 1 else 's'} with the main one.")
+    return reply.get("group", {}).get("id", group_id)
+
+
+def list_speakers():
+    access_token, player_id = sign_in_from_secrets()
+    chosen = chosen_speakers(access_token, player_id)
+    print("Your Sonos speakers:")
+    for speaker in all_speakers(access_token):
+        role = ("  <- main speaker" if speaker["id"] == player_id
+                else "  <- also plays (more_speakers.txt)" if speaker["id"] in chosen else "")
+        print(f"  {speaker['name']}{role}")
+
+
 def play_favourite(name):
     """Play the Sonos favourite with this name (or the first one whose name contains it)."""
     access_token, player_id = sign_in_from_secrets()
     household_id, group_id = find_home(access_token, player_id)
+    group_id = group_with(access_token, household_id, group_id, chosen_speakers(access_token, player_id))
     favourites = get_favourites(access_token, household_id)
     wanted = name.strip().lower()
     matches = ([f for f in favourites if f["name"].strip().lower() == wanted]
@@ -244,6 +312,8 @@ if __name__ == "__main__":
         play_sound(command)
     elif command == "favourites":
         list_favourites()
+    elif command == "speakers":
+        list_speakers()
     elif command == "song" and len(sys.argv) > 2:
         play_favourite(sys.argv[2])
     else:
