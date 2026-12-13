@@ -19,7 +19,7 @@ import argparse
 import os
 import re
 import sys
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime, time, timedelta, timezone
 
 import christmas
@@ -40,20 +40,27 @@ class Slot:
     max_late: timedelta = MAX_LATE  # a run that starts later than this is skipped
 
 
+# The train clock, except on the 12 Days of Christmas.
+CLOCK_AFTER_CHRISTMAS = replace(
+    train_clock.TRAIN_CLOCK,
+    text_for=lambda day: None if christmas.day_of_christmas(day) else train_clock.TRAIN_CLOCK.text_for(day),
+)
+
 SLOTS = sorted([
-    # The 12 Days of Christmas is switched off. To switch it back on, make this
-    # [christmas.CHRISTMAS, halloween.HALLOWEEN].
-    Slot(time(7, 47), [halloween.HALLOWEEN]),
+    Slot(time(7, 47), [christmas.CHRISTMAS, halloween.HALLOWEEN]),
     Slot(time(8, 47), [on_this_day.ON_THIS_DAY]),
     Slot(time(11, 47), [riddle.RIDDLE]),
     Slot(time(17, 47), [riddle.ANSWER]),
     # The train clock every half hour, 7am to 10pm. It shows the time it's sent, so it's
     # skipped if it starts more than 10 minutes late rather than putting up a stale time.
-    *(Slot(time(hour, minute), [train_clock.TRAIN_CLOCK], timedelta(minutes=10))
+    # During the 12 Days of Christmas the 8:00 clock is skipped, so the day's gift
+    # stays up until 8:30.
+    *(Slot(time(hour, minute), [CLOCK_AFTER_CHRISTMAS if (hour, minute) == (8, 0) else train_clock.TRAIN_CLOCK],
+           timedelta(minutes=10))
       for hour in range(7, 23) for minute in (0, 30) if (hour, minute) <= (22, 0)),
 ], key=lambda slot: slot.time)
-# Everything in the plan, plus any switched-off show that can still be sent by hand.
-SHOWS = {show.name: show for show in [*(show for slot in SLOTS for show in slot.shows), christmas.CHRISTMAS]}
+# Everything in the plan, by name. The everyday train clock goes last so it's the one sent by hand.
+SHOWS = {show.name: show for show in [*(show for slot in SLOTS for show in slot.shows), train_clock.TRAIN_CLOCK]}
 WORKFLOW = os.path.join(HERE, "..", ".github", "workflows", "vestaboard.yml")
 
 
