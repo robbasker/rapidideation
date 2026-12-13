@@ -24,6 +24,7 @@ import sys
 import urllib.error
 import urllib.parse
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 
 LOGIN_URL = "https://api.sonos.com/login/v3/oauth"
 TOKEN_URL = "https://api.sonos.com/login/v3/oauth/access"
@@ -162,8 +163,13 @@ def play_sound(command):
     name, url = SOUNDS[command]
     check_sound_file(url)
     access_token, player_id = sign_in_from_secrets()
-    for speaker_id in chosen_speakers(access_token, player_id):
-        reply = play_clip(access_token, speaker_id, url, VOLUME, name)
+    speaker_ids = chosen_speakers(access_token, player_id)
+    # Send to every speaker at the same moment, so they start together rather than
+    # one after another.
+    with ThreadPoolExecutor(max_workers=len(speaker_ids)) as pool:
+        replies = list(pool.map(lambda speaker_id: play_clip(access_token, speaker_id, url, VOLUME, name),
+                                speaker_ids))
+    for speaker_id, reply in zip(speaker_ids, replies):
         print(f"{name} sent to Sonos speaker {speaker_id}. Sonos's reply: {json.dumps(reply)}")
 
 
