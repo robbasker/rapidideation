@@ -143,7 +143,7 @@ US Eastern time:
 | 8:47am | On this day | Any date with a headline |
 | 11:47am | Riddle, with the thinking jingle | Every day |
 | 5:47pm | Riddle answer, with the drum roll | Every day |
-| Every half hour, 7am–10pm | Train clock | Every day |
+| Every half hour, 7am–10pm | Train clock | Every day (but not 8:00am December 14–25, so the 12 Days of Christmas stays up) |
 
 **See what's planned:** `python3 schedule.py` shows today's plan, and
 `python3 schedule.py --date 12-16` shows any other day.
@@ -220,10 +220,6 @@ Keep each riddle to about 40 characters so it fits on the Note.
 choose **riddle** or **riddle answer**.
 
 ## The 12 Days of Christmas
-
-**Switched off for now.** It doesn't go up on its own, but you can still send any day
-by hand (below). To switch it back on, see the comment above the 7:47am slot in
-`schedule.py`.
 
 Every day at **7:47am US Eastern time from December 14 (day 1) to Christmas Day (day 12)**,
 a Christmas song starts on the Sonos and then the Note shows the day's gift:
