@@ -221,6 +221,10 @@ choose **riddle** or **riddle answer**.
 
 ## The 12 Days of Christmas
 
+**Switched off for now.** It doesn't go up on its own, but you can still send any day
+by hand (below). To switch it back on, see the comment above the 7:47am slot in
+`schedule.py`.
+
 Every day at **7:47am US Eastern time from December 14 (day 1) to Christmas Day (day 12)**,
 a Christmas song starts on the Sonos and then the Note shows the day's gift:
 

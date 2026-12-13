@@ -41,7 +41,9 @@ class Slot:
 
 
 SLOTS = sorted([
-    Slot(time(7, 47), [christmas.CHRISTMAS, halloween.HALLOWEEN]),
+    # The 12 Days of Christmas is switched off. To switch it back on, make this
+    # [christmas.CHRISTMAS, halloween.HALLOWEEN].
+    Slot(time(7, 47), [halloween.HALLOWEEN]),
     Slot(time(8, 47), [on_this_day.ON_THIS_DAY]),
     Slot(time(11, 47), [riddle.RIDDLE]),
     Slot(time(17, 47), [riddle.ANSWER]),
@@ -49,7 +51,8 @@ SLOTS = sorted([
     # skipped if it starts more than 10 minutes late rather than putting up a stale time.
     *(Slot(time(hour, 0), [train_clock.TRAIN_CLOCK], timedelta(minutes=10)) for hour in range(7, 23)),
 ], key=lambda slot: slot.time)
-SHOWS = {show.name: show for slot in SLOTS for show in slot.shows}
+# Everything in the plan, plus any switched-off show that can still be sent by hand.
+SHOWS = {show.name: show for show in [*(show for slot in SLOTS for show in slot.shows), christmas.CHRISTMAS]}
 WORKFLOW = os.path.join(HERE, "..", ".github", "workflows", "vestaboard.yml")
 
 
