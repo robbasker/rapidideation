@@ -1,3 +1,5 @@
 # More Sonos speakers to play the sounds on, as well as the main one (SONOS_PLAYER_ID).
 # One room name per line, exactly as the Sonos app shows it, like:  Kitchen
 # To see the names, run Actions → Vestaboard → Run workflow → list Sonos speakers.
+Bathroom
+Big Boi
