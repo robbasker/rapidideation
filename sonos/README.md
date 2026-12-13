@@ -41,6 +41,12 @@ computer needs to be left on at home.
 **laugh** (a Halloween "mwa-ha-ha-ha-haaa", made by `make_evil_laugh.py`), **drumroll**
 or **thinking**.
 
+**Play on more speakers:** add their room names, one per line, to
+`more_speakers.txt`. Sound effects play on each one, and songs (like the Christmas
+carols) group them with the main speaker so they play in time. The speakers stay
+grouped afterwards; ungroup them in the Sonos app if you like. To see the exact names,
+go to **Actions → Vestaboard → Run workflow** and choose **list Sonos speakers**.
+
 **Change the volume:** edit `VOLUME` near the top of `sonos.py` (0 to 100).
 
 If a sound ever fails, the riddle or answer still goes up on the Note.
