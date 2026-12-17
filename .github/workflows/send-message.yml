@@ -16,6 +16,9 @@ on:
 
 jobs:
   send:
+    # Turned off: nothing is sent to the Vestaboard. Delete these three lines
+    # to turn it back on.
+    if: false
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
