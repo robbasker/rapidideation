@@ -35,7 +35,7 @@ MAX_LATE = timedelta(hours=3)
 # Only these go up on the board; anything else in the plan is left out for now.
 # All the names: train clock, riddle, riddle answer, on this day, halloween, christmas.
 # Set it to None to switch everything back on.
-SWITCHED_ON = {"train clock", "riddle", "riddle answer"}
+SWITCHED_ON = {"train clock", "riddle", "riddle answer", "on this day"}
 
 
 @dataclass
