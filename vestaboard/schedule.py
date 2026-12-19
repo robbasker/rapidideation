@@ -32,6 +32,10 @@ from daily import HERE, TIME_ZONE, check, parse_date, send, today
 
 MAX_LATE = timedelta(hours=3)
 
+# While this is True, only the train clock goes up: the riddles, On This Day,
+# Halloween and Christmas are all left out. Set it to False to bring them back.
+CLOCK_ONLY = True
+
 
 @dataclass
 class Slot:
@@ -71,6 +75,10 @@ def clock(t):
 
 def due_show(slot, day):
     """The show going up in this slot on this day, or None if there's nothing."""
+    if CLOCK_ONLY:
+        # Just the everyday clock (with no Christmas gift up, the 8:00 clock goes up too).
+        clocks = [show for show in slot.shows if show.name == train_clock.TRAIN_CLOCK.name]
+        return train_clock.TRAIN_CLOCK if clocks else None
     return next((show for show in slot.shows if show.text_for(day) is not None), None)
 
 

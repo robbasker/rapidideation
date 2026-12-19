@@ -35,9 +35,6 @@ concurrency: vestaboard
 
 jobs:
   send:
-    # Turned off: nothing is sent to the Vestaboard. Delete these three lines
-    # to turn it back on.
-    if: false
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -58,6 +55,13 @@ jobs:
           WHAT: ${{ inputs.what }}
           DATE: ${{ inputs.date }}
         run: |
+          # Only the train clock is on for now (see CLOCK_ONLY in schedule.py), so the
+          # button sends nothing else. Delete this "if" block to allow the others again.
+          if [ -z "$SCHEDULE" ] && [ "$WHAT" != "train clock" ] && [ "$WHAT" != "whatever is due now" ] \
+             && [ "$WHAT" != "list Sonos favourites" ] && [ "$WHAT" != "list Sonos speakers" ]; then
+            echo "Only the train clock is switched on at the moment, so nothing was sent."
+            exit 0
+          fi
           if [ -n "$SCHEDULE" ]; then
             python3 schedule.py --cron "$SCHEDULE"
           elif [ "$WHAT" = "whatever is due now" ]; then
