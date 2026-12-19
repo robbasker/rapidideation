@@ -55,11 +55,12 @@ jobs:
           WHAT: ${{ inputs.what }}
           DATE: ${{ inputs.date }}
         run: |
-          # Only the train clock is on for now (see CLOCK_ONLY in schedule.py), so the
+          # Only some things are switched on for now (see SWITCHED_ON in schedule.py), so the
           # button sends nothing else. Delete this "if" block to allow the others again.
-          if [ -z "$SCHEDULE" ] && [ "$WHAT" != "train clock" ] && [ "$WHAT" != "whatever is due now" ] \
+          if [ -z "$SCHEDULE" ] && [ "$WHAT" != "train clock" ] && [ "$WHAT" != "riddle" ] \
+             && [ "$WHAT" != "riddle answer" ] && [ "$WHAT" != "whatever is due now" ] \
              && [ "$WHAT" != "list Sonos favourites" ] && [ "$WHAT" != "list Sonos speakers" ]; then
-            echo "Only the train clock is switched on at the moment, so nothing was sent."
+            echo "Only the train clock and the riddle are switched on at the moment, so nothing was sent."
             exit 0
           fi
           if [ -n "$SCHEDULE" ]; then
