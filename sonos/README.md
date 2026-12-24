@@ -38,8 +38,14 @@ computer needs to be left on at home.
 **Test it:** go to **Actions → Vestaboard → Run workflow** and choose **riddle answer**.
 
 **Play a sound any time:** go to **Actions → Play a sound → Run workflow** and pick
-**laugh** (a Halloween "mwa-ha-ha-ha-haaa", made by `make_evil_laugh.py`), **drumroll**
-or **thinking**.
+**laugh** (a Halloween "mwa-ha-ha-ha-haaa", made by `make_evil_laugh.py`), **drumroll**,
+**thinking** or **santa**.
+
+**Santa's sleigh bells:** at **11pm US Eastern time on Christmas Eve**, sleigh bells
+(made by `make_santa_bells.py`) jingle on the main speaker only, the Kitchen. The
+outside timer's 10:30pm or 10:47pm Vestaboard run starts `santa.py`, which waits until
+11pm exactly. So that night the run shows as "in progress" for up to half an hour; don't
+cancel it. Change how loud they are with `SANTA_VOLUME` in `sonos.py`.
 
 **Play on more speakers:** add their room names, one per line, to
 `more_speakers.txt`. Sound effects play on each one, and songs (like the Christmas
