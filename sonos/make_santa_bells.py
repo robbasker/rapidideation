@@ -20,10 +20,10 @@ TROT = 0.27     # seconds between jingles
 random.seed(24)  # same "random" jingles every time, so the file doesn't change
 samples = [0.0] * int(RATE * SECONDS)
 
-# A strap of 10 little bells, each slightly different. A bell rings at several pitches
+# A strap of 8 tiny, tinkly bells, each slightly different. (Higher pitch = smaller bell.) A bell rings at several pitches
 # at once; these are the multiples of its main pitch, and how loud and long each one is.
-BELLS = [random.uniform(2300, 3900) for _ in range(10)]
-OVERTONES = [(1.0, 1.0, 0.22), (1.52, 0.6, 0.15), (2.27, 0.45, 0.10), (3.1, 0.25, 0.06)]
+BELLS = [random.uniform(4200, 6400) for _ in range(8)]
+OVERTONES = [(1.0, 1.0, 0.13), (1.52, 0.4, 0.08), (2.27, 0.2, 0.05)]
 
 
 def ring(start_time, pitch, loudness):
