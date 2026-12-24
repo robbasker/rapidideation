@@ -14,8 +14,13 @@ import struct
 import wave
 
 RATE = 44100    # samples per second (higher than the other sounds, to keep the sparkle)
-SECONDS = 11.0
+SECONDS = 22.0
 TROT = 0.27     # seconds between jingles
+
+# How many jingles in each part. For longer or shorter bells, change these and SECONDS.
+CLOSER = 32
+BIG_SHAKE = 36
+AWAY = 32
 
 random.seed(24)  # same "random" jingles every time, so the file doesn't change
 samples = [0.0] * int(RATE * SECONDS)
@@ -43,18 +48,18 @@ def jingle(start_time, loudness):
 
 # Trotting closer, strong-weak-strong-weak, getting louder.
 t = 0.05
-for k in range(16):
-    jingle(t, (0.12 + 0.6 * k / 15) * (1.0 if k % 2 == 0 else 0.55))
+for k in range(CLOSER):
+    jingle(t, (0.12 + 0.6 * k / (CLOSER - 1)) * (1.0 if k % 2 == 0 else 0.55))
     t += TROT
 
 # The big shake: fast jingles.
-for k in range(16):
+for k in range(BIG_SHAKE):
     jingle(t, 0.9 if k % 2 == 0 else 0.7)
     t += 0.09
 
 # Trotting away, fading out.
-for k in range(14):
-    jingle(t, 0.65 * (1 - k / 14) ** 1.3 * (1.0 if k % 2 == 0 else 0.55))
+for k in range(AWAY):
+    jingle(t, 0.65 * (1 - k / AWAY) ** 1.3 * (1.0 if k % 2 == 0 else 0.55))
     t += TROT
 
 peak = max(abs(s) for s in samples)
