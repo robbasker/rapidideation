@@ -77,3 +77,16 @@ jobs:
           else
             python3 schedule.py --send "$WHAT"
           fi
+
+      # On Christmas Eve, the run that starts just before 11pm waits here and then plays
+      # sleigh bells on the Kitchen Sonos. Any other time this finishes straight away.
+      # It runs even if the board had a problem, but not when you send something by hand.
+      - name: Santa's sleigh bells
+        if: ${{ !cancelled() && (github.event_name == 'schedule' || inputs.what == 'whatever is due now') }}
+        working-directory: sonos
+        env:
+          SONOS_CLIENT_ID: ${{ secrets.SONOS_CLIENT_ID }}
+          SONOS_CLIENT_SECRET: ${{ secrets.SONOS_CLIENT_SECRET }}
+          SONOS_REFRESH_TOKEN: ${{ secrets.SONOS_REFRESH_TOKEN }}
+          SONOS_PLAYER_ID: ${{ secrets.SONOS_PLAYER_ID }}
+        run: python3 santa.py

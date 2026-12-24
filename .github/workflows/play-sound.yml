@@ -8,7 +8,7 @@ on:
       sound:
         description: "Which sound?"
         type: choice
-        options: [laugh, drumroll, thinking]
+        options: [laugh, drumroll, thinking, santa]
         default: laugh
 
 jobs:

@@ -7,12 +7,13 @@ Play sounds on your Sonos speaker through the Sonos cloud.
     python3 sonos.py drumroll                    play the drum roll
     python3 sonos.py thinking                    play the thinking jingle
     python3 sonos.py laugh                       play the Halloween evil laugh
+    python3 sonos.py santa                       play Santa's sleigh bells (main speaker only)
     python3 sonos.py favourites                  list your Sonos favourites
     python3 sonos.py song "NAME"                 play the Sonos favourite with that name
     python3 sonos.py speakers                    list your speakers, and which ones play the sounds
 
 Sounds play on the main speaker (SONOS_PLAYER_ID) and on any others named in
-more_speakers.txt.
+more_speakers.txt, except the sleigh bells, which only play on the main one.
 
 Only uses Python's built-in libraries, so there is nothing to install.
 """
@@ -33,17 +34,19 @@ REDIRECT_URI = "https://github.com/robbasker/rapidideation"
 # The sound files are served by jsDelivr from one fixed version of this repository.
 # (Using "@main" instead can serve an out-of-date copy for up to 12 hours.)
 # If you change or add a sound, update this to the newest commit ID that includes it.
-SOUNDS_VERSION = "264d418f853275fb82a31a76ff90e6435b75a593"
+SOUNDS_VERSION = "a8b5825b22fd243546d66d9085b597580f879cb5"
 SOUNDS_URL = f"https://cdn.jsdelivr.net/gh/robbasker/rapidideation@{SOUNDS_VERSION}/sonos/"
 DRUM_ROLL_URL = SOUNDS_URL + "drum_roll.wav"
 MORE_SPEAKERS_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "more_speakers.txt")
 VOLUME = 70  # 0 to 100
+SANTA_VOLUME = 40  # quieter, since the sleigh bells play at 11pm
 
 # The sounds you can play, by command name: (description, file address)
 SOUNDS = {
     "drumroll": ("Drum roll", DRUM_ROLL_URL),
     "thinking": ("Thinking jingle", SOUNDS_URL + "thinking_jingle.wav"),
     "laugh": ("Evil laugh", SOUNDS_URL + "evil_laugh.wav"),
+    "santa": ("Sleigh bells", SOUNDS_URL + "santa_bells.wav"),
 }
 
 
@@ -163,11 +166,14 @@ def play_sound(command):
     name, url = SOUNDS[command]
     check_sound_file(url)
     access_token, player_id = sign_in_from_secrets()
-    speaker_ids = chosen_speakers(access_token, player_id)
+    if command == "santa":
+        speaker_ids, volume = [player_id], SANTA_VOLUME  # just the main speaker (the Kitchen)
+    else:
+        speaker_ids, volume = chosen_speakers(access_token, player_id), VOLUME
     # Send to every speaker at the same moment, so they start together rather than
     # one after another.
     with ThreadPoolExecutor(max_workers=len(speaker_ids)) as pool:
-        replies = list(pool.map(lambda speaker_id: play_clip(access_token, speaker_id, url, VOLUME, name),
+        replies = list(pool.map(lambda speaker_id: play_clip(access_token, speaker_id, url, volume, name),
                                 speaker_ids))
     for speaker_id, reply in zip(speaker_ids, replies):
         print(f"{name} sent to Sonos speaker {speaker_id}. Sonos's reply: {json.dumps(reply)}")
