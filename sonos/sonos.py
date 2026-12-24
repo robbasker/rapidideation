@@ -34,12 +34,12 @@ REDIRECT_URI = "https://github.com/robbasker/rapidideation"
 # The sound files are served by jsDelivr from one fixed version of this repository.
 # (Using "@main" instead can serve an out-of-date copy for up to 12 hours.)
 # If you change or add a sound, update this to the newest commit ID that includes it.
-SOUNDS_VERSION = "a8b5825b22fd243546d66d9085b597580f879cb5"
+SOUNDS_VERSION = "fc9afe869b0a4ad5c4f2a39583e8f50ef9612ad7"
 SOUNDS_URL = f"https://cdn.jsdelivr.net/gh/robbasker/rapidideation@{SOUNDS_VERSION}/sonos/"
 DRUM_ROLL_URL = SOUNDS_URL + "drum_roll.wav"
 MORE_SPEAKERS_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "more_speakers.txt")
 VOLUME = 70  # 0 to 100
-SANTA_VOLUME = 40  # quieter, since the sleigh bells play at 11pm
+SANTA_VOLUME = 50  # quieter, since the sleigh bells play at 11pm
 
 # The sounds you can play, by command name: (description, file address)
 SOUNDS = {
